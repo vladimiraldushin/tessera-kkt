@@ -1,0 +1,6 @@
+/dist/
+*.syso
+*.exe
+*.json
+*.log
+.env*

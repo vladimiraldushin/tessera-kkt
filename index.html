@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Тессера Касса</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <b><i>Т</i> Тессера Касса</b><strong id="mode">Загрузка…</strong>
+    </header>
+    <main>
+      <nav>
+        <button data-view="cash" class="on">Касса</button
+        ><button data-view="history">Журнал</button
+        ><button data-view="devices">Оборудование</button>
+      </nav>
+      <p id="notice" role="status" hidden></p>
+      <div id="summary"></div>
+      <section id="cash">
+        <div class="pair">
+          <article>
+            <h1>Новый чек</h1>
+            <p>Одна строка — одна услуга. Укажите цену и скидку в рублях.</p>
+            <div id="rows"></div>
+            <div class="actions">
+              <button id="add">＋ Добавить услугу</button
+              ><label class="file"
+                >Загрузить чек<input type="file" id="upload" accept=".json"
+              /></label>
+            </div>
+          </article>
+          <article>
+            <h2>Расчёт</h2>
+            <div id="totals"></div>
+            <label
+              >Как оплачено<select id="pay">
+                <option>Наличными</option>
+                <option>Картой на отдельном терминале</option>
+              </select></label
+            >
+            <p>
+              Программа не списывает деньги с карты. Сначала проверьте оплату.
+            </p>
+            <button class="primary wide" id="sale" disabled>
+              Оформить чек
+            </button>
+            <details id="orders" hidden>
+              <summary>Заказ в «Мобильный кассир» Эвотора</summary>
+              <p>
+                Внешняя отправка. Позиции из чека, способ оплаты, адрес почты и
+                параметры заказа получит mobcashier.evotor.ru. Нужен отдельный
+                доступ к сервису. Не оформляйте дубликат продажи.
+              </p>
+              <label
+                >Номер заказа (латиница, цифры, дефис)<input
+                  id="number"
+                  maxlength="48"
+              /></label>
+              <label>Идентификатор терминала<input id="terminal" /></label>
+              <label
+                >Идентификатор интеграции AndroidId<input id="android"
+              /></label>
+              <label
+                >Токен «Мобильного кассира»<input
+                  type="password"
+                  id="bearer"
+                  autocomplete="off"
+              /></label>
+              <label
+                >Почта для чека<input
+                  id="email"
+                  type="email"
+                  autocomplete="off"
+              /></label>
+              <label
+                >НДС для всех услуг<select id="vat">
+                  <option value="">Выберите ставку</option>
+                  <option value="NO_VAT">Без НДС</option>
+                  <option value="VAT_0">0%</option>
+                  <option value="VAT_5">5%</option>
+                  <option value="VAT_7">7%</option>
+                  <option value="VAT_10">10%</option>
+                </select></label
+              >
+              <button id="sendOrder">Передать предварительный чек</button>
+            </details>
+          </article>
+        </div>
+      </section>
+      <section id="history" hidden>
+        <div class="pair">
+          <article>
+            <h1>Журнал операций</h1>
+            <div id="events"></div>
+          </article>
+          <article id="detail">Выберите операцию.</article>
+        </div>
+      </section>
+      <section id="devices" hidden>
+        <article>
+          <h1>Оборудование</h1>
+          <p>
+            Проверка связи не отправляет чек. Используйте оборудование и сеть с
+            разрешения владельца.
+          </p>
+          <h2>ШТРИХ-СМАРТПОС-Ф</h2>
+          <p>
+            Освободите кассу. Оставьте «Кассовое ядро» включённым. Поиск займёт
+            до 45 секунд в локальной сети.
+          </p>
+          <div class="actions">
+            <button id="detect">Найти в сети</button
+            ><input
+              id="address"
+              aria-label="IP-адрес кассы"
+              placeholder="IP-адрес кассы"
+            /><button id="identify">Проверить по адресу</button>
+          </div>
+          <hr />
+          <h2>АТОЛ и ШТРИХ-М через KkmServer</h2>
+          <p>
+            Показывает устройства, настроенные в KkmServer на этом компьютере.
+            Проверьте поддержку конкретной модели у поставщика.
+          </p>
+          <button id="list">Получить список устройств</button>
+          <hr />
+          <h2>Эвотор</h2>
+          <p>
+            Программа запросит список терминалов в Облаке Эвотор. Токен
+            приложения уйдёт только на api.evotor.ru через эту программу. Оплату
+            заказа подтверждает кассир на терминале.
+          </p>
+          <div class="actions">
+            <input
+              id="token"
+              type="password"
+              placeholder="Токен Облака Эвотор"
+              aria-label="Токен Облака Эвотор"
+              autocomplete="off"
+            /><button id="evotor">Запросить терминалы</button>
+          </div>
+          <pre id="output" role="status" hidden></pre>
+        </article>
+      </section>
+      <footer>Тессера Касса · 0.1.0 · Данные на этом компьютере</footer>
+    </main>
+    <dialog id="confirm">
+      <h2 id="question"></h2>
+      <p id="description"></p>
+      <input
+        id="serial"
+        placeholder="Заводской номер ККТ"
+        aria-label="Заводской номер ККТ"
+        hidden
+      />
+      <div class="actions">
+        <button id="cancel">Отмена</button
+        ><button id="yes" class="primary">Подтвердить</button>
+      </div>
+    </dialog>
+  </body>
+</html>
